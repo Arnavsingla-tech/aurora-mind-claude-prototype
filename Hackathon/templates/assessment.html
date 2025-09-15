@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Mental Health Assessment - College Mental Health Support{% endblock %}
+
+{% block content %}
+<div class="assessment-container">
+    <div class="assessment-header">
+        <h1>Mental Health Assessment</h1>
+        <p>Take standardized assessments to better understand your mental health. All responses are anonymous and confidential.</p>
+    </div>
+
+    <div class="assessment-options">
+        <div class="assessment-card">
+            <div class="assessment-icon">😔</div>
+            <h2>PHQ-9 Depression Assessment</h2>
+            <p>The Patient Health Questionnaire (PHQ-9) is a widely used tool to assess depression symptoms over the past two weeks.</p>
+            <div class="assessment-details">
+                <ul>
+                    <li>9 questions about mood and daily activities</li>
+                    <li>Takes approximately 3-5 minutes</li>
+                    <li>Provides severity scoring and recommendations</li>
+                    <li>Used by healthcare professionals worldwide</li>
+                </ul>
+            </div>
+            <a href="{{ url_for('phq9') }}" class="btn btn-primary">Take PHQ-9 Assessment</a>
+        </div>
+
+        <div class="assessment-card">
+            <div class="assessment-icon">😰</div>
+            <h2>GAD-7 Anxiety Assessment</h2>
+            <p>The Generalized Anxiety Disorder Scale (GAD-7) measures anxiety symptoms and their impact on your daily life.</p>
+            <div class="assessment-details">
+                <ul>
+                    <li>7 questions about anxiety and worry</li>
+                    <li>Takes approximately 2-3 minutes</li>
+                    <li>Assesses anxiety severity levels</li>
+                    <li>Clinically validated screening tool</li>
+                </ul>
+            </div>
+            <a href="{{ url_for('gad7') }}" class="btn btn-primary">Take GAD-7 Assessment</a>
+        </div>
+    </div>
+
+    <div class="assessment-info">
+        <div class="info-section">
+            <h3>Important Information</h3>
+            <div class="info-content">
+                <p><strong>These assessments are screening tools, not diagnostic instruments.</strong> They can help identify symptoms and their severity, but only a qualified mental health professional can provide a clinical diagnosis.</p>
+                
+                <div class="info-grid">
+                    <div class="info-item">
+                        <h4>🔒 Privacy & Confidentiality</h4>
+                        <p>Your responses are completely anonymous. No personal information is collected or stored with your assessment results.</p>
+                    </div>
+                    
+                    <div class="info-item">
+                        <h4>📊 Understanding Your Results</h4>
+                        <p>You'll receive immediate scoring with severity levels and recommendations for next steps based on your responses.</p>
+                    </div>
+                    
+                    <div class="info-item">
+                        <h4>🔄 Regular Monitoring</h4>
+                        <p>You can retake assessments regularly to track changes in your mental health over time.</p>
+                    </div>
+                    
+                    <div class="info-item">
+                        <h4>🩺 Professional Support</h4>
+                        <p>Based on your results, you may be encouraged to speak with a counselor or healthcare provider.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="past-assessments-section">
+            <h3>Track Your Progress</h3>
+            <p>Review your previous assessment results to monitor changes over time.</p>
+            <a href="{{ url_for('past_assessments') }}" class="btn btn-secondary">View Past Results</a>
+        </div>
+    </div>
+
+    <div class="disclaimer">
+        <h3>⚠️ Important Disclaimer</h3>
+        <p>These assessments are not substitutes for professional mental health care. If you're experiencing thoughts of self-harm or suicide, please seek immediate help:</p>
+        <div class="emergency-contacts">
+            <span><strong>Crisis Line:</strong> 988</span>
+            <span><strong>Emergency:</strong> 911</span>
+            <span><strong>Crisis Text:</strong> Text HOME to 741741</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

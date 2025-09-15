@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}College Mental Health Support{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="nav-logo">MindSupport</a>
+            <div class="nav-menu">
+                <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('chatbot') }}" class="nav-link">Chat Support</a>
+                <a href="{{ url_for('assessment') }}" class="nav-link">Assessment</a>
+                <a href="{{ url_for('resources') }}" class="nav-link">Resources</a>
+                <a href="{{ url_for('booking') }}" class="nav-link">Book Counselor</a>
+                <a href="{{ url_for('forum') }}" class="nav-link">Forum</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        <span>{{ message }}</span>
+                        <button class="flash-close" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Emergency Resources</h3>
+                <p><strong>Crisis Line:</strong> 988</p>
+                <p><strong>Crisis Text:</strong> Text HOME to 741741</p>
+                <p><strong>Emergency:</strong> 911</p>
+            </div>
+            <div class="footer-section">
+                <h3>Campus Resources</h3>
+                <p>Counseling Center: (555) 123-4567</p>
+                <p>Campus Security: (555) 123-4568</p>
+                <p>Health Services: (555) 123-4569</p>
+            </div>
+            <div class="footer-section">
+                <h3>About</h3>
+                <p>This platform provides anonymous mental health support for college students. Remember, seeking help is a sign of strength.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 College Mental Health Support. All conversations are confidential.</p>
+        </div>
+    </footer>
+
+    <!-- Quick Chat Button (floating) -->
+    <div class="floating-chat-btn" onclick="window.location.href='{{ url_for('chatbot') }}'">
+        <span>💬</span>
+        <div class="tooltip">Quick Chat</div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

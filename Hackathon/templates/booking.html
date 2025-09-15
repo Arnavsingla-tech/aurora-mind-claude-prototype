@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Book Counselor - College Mental Health Support{% endblock %}
+
+{% block content %}
+<div class="booking-container">
+    <div class="booking-header">
+        <h1>Book a Counselor Appointment</h1>
+        <p>Schedule a confidential session with a qualified mental health professional. All appointments are anonymous and secure.</p>
+    </div>
+
+    <div class="booking-content">
+        <div class="booking-form-section">
+            <form method="POST" action="{{ url_for('submit_booking') }}" class="booking-form" id="bookingForm">
+                <div class="form-group">
+                    <label for="preferred_datetime">Preferred Date & Time</label>
+                    <input type="datetime-local" 
+                           id="preferred_datetime" 
+                           name="preferred_datetime" 
+                           required
+                           min="{{ datetime.now().strftime('%Y-%m-%dT%H:%M') }}">
+                    <small class="form-help">Select your preferred appointment time. We'll confirm availability.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="help_type">Type of Support Needed</label>
+                    <select id="help_type" name="help_type" required>
+                        <option value="">Select support type</option>
+                        <option value="general">General Mental Health Support</option>
+                        <option value="anxiety">Anxiety & Panic Management</option>
+                        <option value="depression">Depression Support</option>
+                        <option value="stress">Academic Stress & Pressure</option>
+                        <option value="relationships">Relationship Issues</option>
+                        <option value="grief">Grief & Loss</option>
+                        <option value="trauma">Trauma Support</option>
+                        <option value="eating">Eating & Body Image</option>
+                        <option value="substance">Substance Use Concerns</option>
+                        <option value="crisis">Crisis Support</option>
+                        <option value="other">Other (please specify below)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact_info">Anonymous Contact Information</label>
+                    <textarea id="contact_info" 
+                              name="contact_info" 
+                              rows="3" 
+                              placeholder="Provide a way for us to reach you (email, phone, or anonymous identifier). This will only be used to confirm your appointment."
+                              required></textarea>
+                    <small class="form-help">Your privacy is protected. We only need a way to confirm your appointment.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="additional_info">Additional Information (Optional)</label>
+                    <textarea id="additional_info" 
+                              name="additional_info" 
+                              rows="4" 
+                              placeholder="Share any additional information that might help us prepare for your session. This is completely optional."></textarea>
+                    <small class="form-help">Any information you share helps us provide better support.</small>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="understand_terms" required>
+                        <span class="checkmark"></span>
+                        I understand this is an anonymous booking and I agree to the terms of service
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Submit Booking Request</button>
+                    <a href="{{ url_for('home') }}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="booking-info-section">
+            <div class="info-card">
+                <div class="info-icon">🔒</div>
+                <h3>Privacy & Confidentiality</h3>
+                <ul>
+                    <li>All appointments are completely anonymous</li>
+                    <li>No personal information is stored with your booking</li>
+                    <li>Sessions follow strict confidentiality guidelines</li>
+                    <li>You can use any identifier you're comfortable with</li>
+                </ul>
+            </div>
+
+            <div class="info-card">
+                <h3>📅 How It Works</h3>
+                <ol>
+                    <li>Submit your booking request</li>
+                    <li>We'll confirm availability within 24 hours</li>
+                    <li>Receive session details via your chosen contact method</li>
+                    <li>Attend your confidential appointment</li>
+                </ol>
+            </div>
+
+            <div class="info-card">
+                <h3>💬 Session Information</h3>
+                <ul>
+                    <li><strong>Duration:</strong> 50 minutes</li>
+                    <li><strong>Format:</strong> In-person or video call</li>
+                    <li><strong>Cost:</strong> Free for students</li>
+                    <li><strong>Cancellation:</strong> 24-hour notice preferred</li>
+                </ul>
+            </div>
+
+            <div class="info-card">
+                <h3>👨‍⚕️ Our Counselors</h3>
+                <p>All counselors are:</p>
+                <ul>
+                    <li>Licensed mental health professionals</li>
+                    <li>Experienced in college student issues</li>
+                    <li>Trained in crisis intervention</li>
+                    <li>Committed to cultural sensitivity</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="alternatives-section">
+        <h2>Other Ways to Get Support</h2>
+        <div class="alternatives-grid">
+            <div class="alternative-card">
+                <div class="alt-icon">💬</div>
+                <h3>Chat Support</h3>
+                <p>Immediate anonymous support available 24/7</p>
+                <a href="{{ url_for('chatbot') }}" class="btn btn-outline">Start Chat</a>
+            </div>
+
+            <div class="alternative-card">
+                <div class="alt-icon">📋</div>
+                <h3>Self-Assessment</h3>
+                <p>Take standardized mental health assessments</p>
+                <a href="{{ url_for('assessment') }}" class="btn btn-outline">Take Assessment</a>
+            </div>
+
+            <div class="alternative-card">
+                <div class="alt-icon">👥</div>
+                <h3>Peer Support</h3>
+                <p>Connect with other students in our forum</p>
+                <a href="{{ url_for('forum') }}" class="btn btn-outline">Join Forum</a>
+            </div>
+
+            <div class="alternative-card">
+                <div class="alt-icon">📚</div>
+                <h3>Self-Help Resources</h3>
+                <p>Browse our library of mental health resources</p>
+                <a href="{{ url_for('resources') }}" class="btn btn-outline">Browse Resources</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="crisis-section">
+        <h2>🚨 Need Immediate Help?</h2>
+        <p>If you're experiencing a mental health crisis or having thoughts of self-harm, please reach out immediately:</p>
+        <div class="crisis-contacts">
+            <div class="crisis-contact">
+                <strong>Crisis Line:</strong> <a href="tel:988">988</a>
+            </div>
+            <div class="crisis-contact">
+                <strong>Crisis Text:</strong> <a href="sms:741741?body=HOME">Text HOME to 741741</a>
+            </div>
+            <div class="crisis-contact">
+                <strong>Emergency:</strong> <a href="tel:911">911</a>
+            </div>
+            <div class="crisis-contact">
+                <strong>Campus Security:</strong> <a href="tel:5551234568">(555) 123-4568</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Set minimum date/time to current time
+document.addEventListener('DOMContentLoaded', function() {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById('preferred_datetime').min = now.toISOString().slice(0,16);
+});
+
+// Form validation
+document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    const selectedTime = new Date(document.getElementById('preferred_datetime').value);
+    const now = new Date();
+    
+    if (selectedTime <= now) {
+        e.preventDefault();
+        alert('Please select a future date and time for your appointment.');
+        return false;
+    }
+    
+    // Check if it's during reasonable hours (8 AM to 8 PM)
+    const hour = selectedTime.getHours();
+    if (hour < 8 || hour > 20) {
+        const confirm = window.confirm('You selected a time outside regular hours (8 AM - 8 PM). This may affect availability. Continue?');
+        if (!confirm) {
+            e.preventDefault();
+            return false;
+        }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - College Mental Health Support{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <div class="admin-header">
+        <h1>Admin Dashboard</h1>
+        <div class="admin-actions">
+            <span>Welcome, {{ session.admin_username }}</span>
+            <a href="{{ url_for('admin_logout') }}" class="btn btn-outline">Logout</a>
+        </div>
+    </div>
+
+    <!-- Statistics Overview -->
+    <div class="stats-overview">
+        <div class="stat-card">
+            <div class="stat-icon">💬</div>
+            <div class="stat-content">
+                <h3>{{ stats.total_chat_sessions }}</h3>
+                <p>Chat Sessions</p>
+                <small>{{ stats.total_chat_messages }} total messages</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-content">
+                <h3>{{ stats.total_assessments }}</h3>
+                <p>Assessments Completed</p>
+                <small>PHQ-9: {{ stats.phq9_count }}, GAD-7: {{ stats.gad7_count }}</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-content">
+                <h3>{{ stats.total_bookings }}</h3>
+                <p>Booking Requests</p>
+                <small>{{ stats.pending_bookings }} pending</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <h3>{{ stats.total_posts }}</h3>
+                <p>Forum Posts</p>
+                <small>{{ stats.total_replies }} replies</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <h2>Quick Actions</h2>
+        <div class="action-buttons">
+            <a href="{{ url_for('admin_bookings') }}" class="action-btn">
+                <div class="action-icon">📅</div>
+                <span>Manage Bookings</span>
+                {% if stats.pending_bookings > 0 %}
+                    <div class="notification-badge">{{ stats.pending_bookings }}</div>
+                {% endif %}
+            </a>
+            
+            <a href="{{ url_for('admin_forum') }}" class="action-btn">
+                <div class="action-icon">🛡️</div>
+                <span>Moderate Forum</span>
+            </a>
+            
+            <a href="#charts" class="action-btn">
+                <div class="action-icon">📊</div>
+                <span>View Analytics</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="recent-activity">
+        <div class="activity-section">
+            <h2>Recent Booking Requests</h2>
+            {% if recent_bookings %}
+                <div class="activity-list">
+                    {% for booking in recent_bookings %}
+                        <div class="activity-item">
+                            <div class="activity-content">
+                                <h4>{{ booking.help_type.title() }} Support</h4>
+                                <p>Requested: {{ booking.preferred_datetime }}</p>
+                                <small>{{ booking.timestamp.strftime('%m/%d/%Y %H:%M') }}</small>
+                            </div>
+                            <div class="activity-status status-{{ booking.status }}">
+                                {{ booking.status.title() }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="no-activity">No recent booking requests</p>
+            {% endif %}
+            <a href="{{ url_for('admin_bookings') }}" class="btn btn-outline">View All Bookings</a>
+        </div>
+
+        <div class="activity-section">
+            <h2>Recent Forum Posts</h2>
+            {% if recent_posts %}
+                <div class="activity-list">
+                    {% for post in recent_posts %}
+                        <div class="activity-item">
+                            <div class="activity-content">
+                                <p>{{ post.content[:100] }}{{ '...' if post.content|length > 100 else '' }}</p>
+                                <small>{{ post.timestamp.strftime('%m/%d/%Y %H:%M') }}</small>
+                            </div>
+                            <div class="activity-actions">
+                                <a href="{{ url_for('forum_post', post_id=post.id) }}" class="btn btn-sm btn-outline">View</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="no-activity">No recent forum posts</p>
+            {% endif %}
+            <a href="{{ url_for('admin_forum') }}" class="btn btn-outline">Moderate Forum</a>
+        </div>
+    </div>
+
+    <!-- Analytics Charts -->
+    <div id="charts" class="charts-section">
+        <h2>Analytics Dashboard</h2>
+        
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h3>Platform Usage</h3>
+                <canvas id="usageChart" width="400" height="300"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Assessment Results Distribution</h3>
+                <canvas id="assessmentChart" width="400" height="300"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Booking Status Overview</h3>
+                <canvas id="bookingChart" width="400" height="300"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Monthly Activity Trends</h3>
+                <canvas id="trendsChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Simple chart drawing functions
+function drawPieChart(canvas, data, colors) {
+    const ctx = canvas.getContext('2d');
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = Math.min(centerX, centerY) - 20;
+    
+    let total = data.reduce((sum, item) => sum + item.value, 0);
+    let currentAngle = -Math.PI / 2;
+    
+    data.forEach((item, index) => {
+        const sliceAngle = (item.value / total) * 2 * Math.PI;
+        
+        // Draw slice
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + sliceAngle);
+        ctx.closePath();
+        ctx.fillStyle = colors[index % colors.length];
+        ctx.fill();
+        
+        // Draw label
+        const labelAngle = currentAngle + sliceAngle / 2;
+        const labelX = centerX + Math.cos(labelAngle) * (radius * 0.7);
+        const labelY = centerY + Math.sin(labelAngle) * (radius * 0.7);
+        
+        ctx.fillStyle = '#fff';
+        ctx.font = '12px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(item.value, labelX, labelY);
+        
+        currentAngle += sliceAngle;
+    });
+    
+    // Draw legend
+    const legendY = canvas.height - 60;
+    data.forEach((item, index) => {
+        const legendX = 20 + (index * 120);
+        
+        // Color box
+        ctx.fillStyle = colors[index % colors.length];
+        ctx.fillRect(legendX, legendY, 15, 15);
+        
+        // Label
+        ctx.fillStyle = '#333';
+        ctx.font = '11px Arial';
+        ctx.textAlign = 'left';
+        ctx.fillText(item.label, legendX + 20, legendY + 12);
+    });
+}
+
+function drawBarChart(canvas, data, colors) {
+    const ctx = canvas.getContext('2d');
+    const padding = 40;
+    const chartWidth = canvas.width - (2 * padding);
+    const chartHeight = canvas.height - (2 * padding) - 40; // Extra space for legend
+    
+    const maxValue = Math.max(...data.map(item => item.value));
+    const barWidth = chartWidth / data.length;
+    
+    // Draw bars
+    data.forEach((item, index) => {
+        const barHeight = (item.value / maxValue) * chartHeight;
+        const x = padding + (index * barWidth) + (barWidth * 0.1);
+        const y = padding + (chartHeight - barHeight);
+        const width = barWidth * 0.8;
+        
+        ctx.fillStyle = colors[index % colors.length];
+        ctx.fillRect(x, y, width, barHeight);
+        
+        // Draw value labels
+        ctx.fillStyle = '#333';
+        ctx.font = '12px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(item.value, x + width/2, y - 5);
+        
+        // Draw category labels
+        ctx.fillText(item.label, x + width/2, canvas.height - 20);
+    });
+}
+
+// Chart data
+const usageData = [
+    { label: 'Chat Sessions', value: {{ stats.total_chat_sessions }} },
+    { label: 'Assessments', value: {{ stats.total_assessments }} },
+    { label: 'Bookings', value: {{ stats.total_bookings }} },
+    { label: 'Forum Posts', value: {{ stats.total_posts }} }
+];
+
+const assessmentData = [
+    { label: 'PHQ-9', value: {{ stats.phq9_count }} },
+    { label: 'GAD-7', value: {{ stats.gad7_count }} }
+];
+
+const bookingData = [
+    { label: 'Pending', value: {{ stats.pending_bookings }} },
+    { label: 'Others', value: {{ stats.total_bookings - stats.pending_bookings }} }
+];
+
+const colors = ['#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c'];
+
+// Draw charts
+document.addEventListener('DOMContentLoaded', function() {
+    drawPieChart(document.getElementById('usageChart'), usageData, colors);
+    drawBarChart(document.getElementById('assessmentChart'), assessmentData, colors);
+    drawPieChart(document.getElementById('bookingChart'), bookingData, colors);
+    
+    // Simple trend chart (placeholder)
+    const trendsCanvas = document.getElementById('trendsChart');
+    const trendsCtx = trendsCanvas.getContext('2d');
+    trendsCtx.fillStyle = '#ddd';
+    trendsCtx.font = '16px Arial';
+    trendsCtx.textAlign = 'center';
+    trendsCtx.fillText('Trends data would be displayed here', trendsCanvas.width/2, trendsCanvas.height/2);
+});
+</script>
+{% endblock %}

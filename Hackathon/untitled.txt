@@ -1,0 +1,383 @@
+if (window.resourcesManager.breathingRound >= window.resourcesManager.maxRounds) {
+                    completeBreathing(circle, text);
+                    return;
+                }
+            }
+            nextPhase();
+        }, phase.duration);
+    }
+    
+    window.resourcesManager.breathingInterval = true;
+    nextPhase();
+}
+
+function stopBreathing() {
+    window.resourcesManager.breathingInterval = null;
+    const modal = document.getElementById('breathingModal');
+    const circle = document.getElementById('breathingCircle');
+    const text = document.getElementById('breathingText');
+    const button = document.getElementById('startBreathingBtn');
+    
+    if (modal) modal.style.display = 'none';
+    if (circle) {
+        circle.className = 'breathing-circle';
+    }
+    if (text) text.textContent = 'Click Start';
+    if (button) {
+        button.textContent = 'Start';
+        button.onclick = startBreathing;
+    }
+}
+
+function completeBreathing(circle, text) {
+    window.resourcesManager.breathingInterval = null;
+    circle.className = 'breathing-circle';
+    text.textContent = 'Great job! You completed the breathing exercise.';
+    
+    const button = document.getElementById('startBreathingBtn');
+    button.textContent = 'Start Again';
+    button.onclick = startBreathing;
+    
+    // Show completion message
+    setTimeout(() => {
+        const modal = document.getElementById('breathingModal');
+        if (modal) {
+            const completionDiv = document.createElement('div');
+            completionDiv.className = 'breathing-completion';
+            completionDiv.style.cssText = `
+                text-align: center;
+                padding: 20px;
+                background: var(--success-color);
+                color: white;
+                border-radius: var(--border-radius);
+                margin-top: 20px;
+            `;
+            completionDiv.innerHTML = `
+                <h4>🌟 Breathing Exercise Complete!</h4>
+                <p>You've completed 4 rounds of 4-7-8 breathing. How are you feeling?</p>
+                <button class="btn btn-outline" onclick="closeBreathing()" style="color: white; border-color: white;">
+                    Close
+                </button>
+            `;
+            
+            const modalBody = modal.querySelector('.modal-body');
+            modalBody.appendChild(completionDiv);
+            
+            // Remove after 5 seconds or when closed
+            setTimeout(() => {
+                if (completionDiv.parentNode) {
+                    completionDiv.remove();
+                }
+            }, 5000);
+        }
+    }, 1000);
+}
+
+function closeBreathing() {
+    stopBreathing();
+}
+
+function toggleBreathing() {
+    if (window.resourcesManager.breathingInterval) {
+        stopBreathing();
+    } else {
+        startBreathing();
+    }
+}
+
+// Gratitude Journal Functions
+function openGratitude() {
+    const modal = document.getElementById('gratitudeModal');
+    if (modal) {
+        modal.style.display = 'block';
+        
+        // Focus on first textarea
+        const firstTextarea = modal.querySelector('textarea');
+        if (firstTextarea) {
+            firstTextarea.focus();
+        }
+        
+        // Load saved gratitude entries
+        loadGratitudeEntries();
+    }
+}
+
+function closeGratitude() {
+    const modal = document.getElementById('gratitudeModal');
+    if (modal) {
+        modal.style.display = 'none';
+        
+        // Save any entered text as draft
+        saveGratitudeDraft();
+    }
+}
+
+function saveGratitudeEntry() {
+    const modal = document.getElementById('gratitudeModal');
+    const textareas = modal.querySelectorAll('textarea');
+    const entries = Array.from(textareas).map(textarea => textarea.value.trim()).filter(entry => entry);
+    
+    if (entries.length === 0) {
+        alert('Please write at least one gratitude entry.');
+        return;
+    }
+    
+    // Save to storage
+    const gratitudeData = {
+        entries: entries,
+        date: new Date().toISOString().split('T')[0],
+        timestamp: Date.now()
+    };
+    
+    const existingEntries = window.MentalHealthApp.getLocalStorageItem('gratitude_entries') || [];
+    existingEntries.push(gratitudeData);
+    
+    // Keep only last 30 entries
+    const recentEntries = existingEntries.slice(-30);
+    window.MentalHealthApp.setLocalStorageItem('gratitude_entries', recentEntries);
+    
+    // Clear textareas
+    textareas.forEach(textarea => textarea.value = '');
+    
+    // Show success message
+    showGratitudeSuccess();
+    
+    // Clear draft
+    window.MentalHealthApp.removeLocalStorageItem('gratitude_draft');
+}
+
+function loadGratitudeEntries() {
+    const draft = window.MentalHealthApp.getLocalStorageItem('gratitude_draft');
+    if (draft) {
+        const modal = document.getElementById('gratitudeModal');
+        const textareas = modal.querySelectorAll('textarea');
+        
+        draft.forEach((entry, index) => {
+            if (textareas[index] && entry) {
+                textareas[index].value = entry;
+            }
+        });
+    }
+}
+
+function saveGratitudeDraft() {
+    const modal = document.getElementById('gratitudeModal');
+    const textareas = modal.querySelectorAll('textarea');
+    const draft = Array.from(textareas).map(textarea => textarea.value.trim());
+    
+    if (draft.some(entry => entry)) {
+        window.MentalHealthApp.setLocalStorageItem('gratitude_draft', draft);
+    }
+}
+
+function showGratitudeSuccess() {
+    const modal = document.getElementById('gratitudeModal');
+    const modalBody = modal.querySelector('.modal-body');
+    
+    const successDiv = document.createElement('div');
+    successDiv.className = 'gratitude-success';
+    successDiv.style.cssText = `
+        text-align: center;
+        padding: 20px;
+        background: var(--success-color);
+        color: white;
+        border-radius: var(--border-radius);
+        margin-top: 20px;
+    `;
+    successDiv.innerHTML = `
+        <h4>✨ Gratitude Saved!</h4>
+        <p>Thank you for taking time to practice gratitude. Regular gratitude practice can improve your mood and overall well-being.</p>
+        <button class="btn btn-outline" onclick="closeGratitude()" style="color: white; border-color: white;">
+            Close
+        </button>
+    `;
+    
+    modalBody.appendChild(successDiv);
+    
+    // Remove after 3 seconds or when closed
+    setTimeout(() => {
+        if (successDiv.parentNode) {
+            successDiv.remove();
+        }
+    }, 3000);
+}
+
+// Mindfulness Functions
+function startMindfulness() {
+    alert('Mindfulness exercise would be implemented here with guided audio or visual instructions.');
+    // In a full implementation, this would launch a guided mindfulness session
+}
+
+function openThoughtChecker() {
+    alert('Thought checker tool would be implemented here to help users examine and challenge negative thought patterns.');
+    // In a full implementation, this would open a CBT-style thought record tool
+}
+
+// Audio Resource Functions
+function playAudio(button) {
+    // Simulate audio playback
+    const originalText = button.textContent;
+    button.textContent = 'Playing...';
+    button.disabled = true;
+    
+    // In a real implementation, this would control actual audio playback
+    setTimeout(() => {
+        button.textContent = 'Pause Audio';
+        button.disabled = false;
+        
+        // Toggle between play and pause
+        button.onclick = () => {
+            if (button.textContent === 'Pause Audio') {
+                button.textContent = 'Resume Audio';
+            } else if (button.textContent === 'Resume Audio') {
+                button.textContent = 'Pause Audio';
+            } else {
+                button.textContent = 'Play Audio';
+            }
+        };
+    }, 1000);
+}
+
+// Search functionality for resources
+function initializeResourceSearch() {
+    const searchInput = document.createElement('input');
+    searchInput.type = 'text';
+    searchInput.placeholder = 'Search resources...';
+    searchInput.className = 'resource-search';
+    searchInput.style.cssText = `
+        width: 100%;
+        max-width: 400px;
+        padding: 12px 15px;
+        border: 2px solid var(--border-color);
+        border-radius: var(--border-radius);
+        font-size: 16px;
+        margin: 20px 0;
+    `;
+    
+    const filterSection = document.querySelector('.filter-section');
+    if (filterSection) {
+        filterSection.appendChild(searchInput);
+        
+        searchInput.addEventListener('input', window.MentalHealthApp.debounce((e) => {
+            searchResources(e.target.value.toLowerCase());
+        }, 300));
+    }
+}
+
+function searchResources(searchTerm) {
+    const resourceCards = document.querySelectorAll('.resource-card, .tool-card');
+    let visibleCount = 0;
+    
+    resourceCards.forEach(card => {
+        const title = card.querySelector('h3')?.textContent.toLowerCase() || '';
+        const content = card.querySelector('p')?.textContent.toLowerCase() || '';
+        const category = card.getAttribute('data-category') || '';
+        
+        const matches = title.includes(searchTerm) || 
+                       content.includes(searchTerm) || 
+                       category.includes(searchTerm);
+        
+        if (matches || searchTerm === '') {
+            window.resourcesManager.showCard(card);
+            visibleCount++;
+        } else {
+            window.resourcesManager.hideCard(card);
+        }
+    });
+    
+    // Handle empty search results
+    if (searchTerm && visibleCount === 0) {
+        window.resourcesManager.handleEmptyState(0, `search: "${searchTerm}"`);
+    } else {
+        const emptyMessage = document.querySelector('.no-resources-message');
+        if (emptyMessage) emptyMessage.remove();
+    }
+}
+
+// Add CSS for new elements
+const style = document.createElement('style');
+style.textContent = `
+    .resource-search:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    }
+    
+    .breathing-completion,
+    .gratitude-success {
+        animation: slideInUp 0.3s ease;
+    }
+    
+    @keyframes slideInUp {
+        from {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    .gratitude-form textarea {
+        transition: border-color 0.3s ease;
+    }
+    
+    .gratitude-form textarea:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    }
+    
+    .no-resources-message {
+        animation: fadeIn 0.3s ease;
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        margin: 20px 0;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .resource-card,
+    .tool-card {
+        transition: all 0.3s ease;
+    }
+    
+    .filter-btn:focus {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+    }
+`;
+document.head.appendChild(style);
+
+// Initialize resources manager and search when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    window.resourcesManager = new ResourcesManager();
+    initializeResourceSearch();
+    
+    // Bind gratitude form submission
+    const gratitudeForm = document.querySelector('.gratitude-form');
+    if (gratitudeForm) {
+        const saveButton = gratitudeForm.querySelector('button');
+        if (saveButton) {
+            saveButton.addEventListener('click', (e) => {
+                e.preventDefault();
+                saveGratitudeEntry();
+            });
+        }
+        
+        // Auto-save draft as user types
+        const textareas = gratitudeForm.querySelectorAll('textarea');
+        textareas.forEach(textarea => {
+            textarea.addEventListener('input', 
+                window.MentalHealthApp.debounce(() => saveGratitudeDraft(), 1000)
+            );
+        });
+    }
+});
+
+// Export for debugging
+window.ResourcesManager = ResourcesManager;

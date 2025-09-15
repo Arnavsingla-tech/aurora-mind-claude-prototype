@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Past Assessment Results - College Mental Health Support{% endblock %}
+
+{% block content %}
+<div class="past-assessments-container">
+    <div class="page-header">
+        <h1>Your Assessment History</h1>
+        <p>Track your mental health journey over time. Regular monitoring can help identify patterns and progress.</p>
+    </div>
+
+    {% if assessments %}
+        <div class="assessments-timeline">
+            {% for assessment in assessments %}
+                <div class="assessment-item">
+                    <div class="assessment-date">
+                        {{ assessment.timestamp.strftime('%B %d, %Y at %I:%M %p') }}
+                    </div>
+                    <div class="assessment-card">
+                        <div class="assessment-header">
+                            <h3>{{ assessment.tool_type }} Assessment</h3>
+                            <div class="assessment-score">
+                                <span class="score">{{ assessment.score }}</span>
+                                <span class="max-score">/ {{ '27' if assessment.tool_type == 'PHQ-9' else '21' }}</span>
+                            </div>
+                        </div>
+                        <div class="assessment-result">
+                            <div class="severity-badge severity-{{ assessment.severity.split()[0].lower() }}">
+                                {{ assessment.severity }}
+                            </div>
+                        </div>
+                        <div class="assessment-interpretation">
+                            {% if assessment.tool_type == 'PHQ-9' %}
+                                {% if assessment.score <= 4 %}
+                                    <p>Minimal depression symptoms - maintaining good mental health.</p>
+                                {% elif assessment.score <= 9 %}
+                                    <p>Mild depression symptoms - worth monitoring and addressing.</p>
+                                {% elif assessment.score <= 14 %}
+                                    <p>Moderate depression symptoms - consider professional support.</p>
+                                {% elif assessment.score <= 19 %}
+                                    <p>Moderately severe depression symptoms - seek professional help.</p>
+                                {% else %}
+                                    <p>Severe depression symptoms - immediate professional attention needed.</p>
+                                {% endif %}
+                            {% else %}
+                                {% if assessment.score <= 4 %}
+                                    <p>Minimal anxiety symptoms - good anxiety management.</p>
+                                {% elif assessment.score <= 9 %}
+                                    <p>Mild anxiety symptoms - manageable with self-care strategies.</p>
+                                {% elif assessment.score <= 14 %}
+                                    <p>Moderate anxiety symptoms - consider counseling support.</p>
+                                {% else %}
+                                    <p>Severe anxiety symptoms - professional help recommended.</p>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Progress Chart Section -->
+        <div class="progress-section">
+            <h2>Your Progress Over Time</h2>
+            <div class="chart-container">
+                <canvas id="progressChart" width="400" height="200"></canvas>
+            </div>
+            <div class="chart-legend">
+                <div class="legend-item">
+                    <span class="legend-color phq9-color"></span>
+                    <span>PHQ-9 (Depression)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color gad7-color"></span>
+                    <span>GAD-7 (Anxiety)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights Section -->
+        <div class="insights-section">
+            <h2>Your Mental Health Insights</h2>
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <div class="insight-icon">📊</div>
+                    <h3>Assessment Summary</h3>
+                    <p>You've completed {{ assessments|length }} assessment{{ 's' if assessments|length != 1 else '' }}.</p>
+                    <p>
+                        PHQ-9: {{ assessments|selectattr('tool_type', 'equalto', 'PHQ-9')|list|length }} assessment{{ 's' if (assessments|selectattr('tool_type', 'equalto', 'PHQ-9')|list|length) != 1 else '' }}<br>
+                        GAD-7: {{ assessments|selectattr('tool_type', 'equalto', 'GAD-7')|list|length }} assessment{{ 's' if (assessments|selectattr('tool_type', 'equalto', 'GAD-7')|list|length) != 1 else '' }}
+                    </p>
+                </div>
+                
+                <div class="insight-card">
+                    <div class="insight-icon">📈</div>
+                    <h3>Progress Tracking</h3>
+                    <p>Regular assessment helps identify patterns and monitor progress in your mental health journey.</p>
+                    <p>Consider retaking assessments every 2-4 weeks to track changes.</p>
+                </div>
+                
+                <div class="insight-card">
+                    <div class="insight-icon">💡</div>
+                    <h3>Next Steps</h3>
+                    <p>Based on your recent results, consider:</p>
+                    <ul>
+                        <li>Continuing self-care practices</li>
+                        <li>Seeking professional support if needed</li>
+                        <li>Using campus mental health resources</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="no-assessments">
+            <div class="no-assessments-icon">📋</div>
+            <h2>No Previous Assessments</h2>
+            <p>You haven't taken any assessments yet. Regular mental health check-ins can help you understand and monitor your well-being.</p>
+            <div class="no-assessments-actions">
+                <a href="{{ url_for('assessment') }}" class="btn btn-primary">Take Your First Assessment</a>
+                <a href="{{ url_for('chatbot') }}" class="btn btn-secondary">Start with Chat Support</a>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="actions-section">
+        <h3>Continue Your Mental Health Journey</h3>
+        <div class="action-buttons">
+            <a href="{{ url_for('assessment') }}" class="btn btn-primary">Take New Assessment</a>
+            <a href="{{ url_for('resources') }}" class="btn btn-secondary">Browse Resources</a>
+            <a href="{{ url_for('booking') }}" class="btn btn-secondary">Book Counselor</a>
+        </div>
+    </div>
+</div>
+
+{% if assessments %}
+<script>
+// Prepare chart data
+const assessments = {{ assessments|tojson }};
+const chartData = {
+    phq9: [],
+    gad7: [],
+    labels: []
+};
+
+assessments.reverse().forEach(assessment => {
+    const date = new Date(assessment.timestamp).toLocaleDateString();
+    if (assessment.tool_type === 'PHQ-9') {
+        chartData.phq9.push({x: date, y: assessment.score});
+    } else {
+        chartData.gad7.push({x: date, y: assessment.score});
+    }
+    if (!chartData.labels.includes(date)) {
+        chartData.labels.push(date);
+    }
+});
+
+// Create simple chart visualization
+const canvas = document.getElementById('progressChart');
+const ctx = canvas.getContext('2d');
+
+// Simple chart drawing function
+function drawChart() {
+    const width = canvas.width;
+    const height = canvas.height;
+    const padding = 40;
+    
+    // Clear canvas
+    ctx.clearRect(0, 0, width, height);
+    
+    // Draw axes
+    ctx.beginPath();
+    ctx.moveTo(padding, height - padding);
+    ctx.lineTo(width - padding, height - padding);
+    ctx.moveTo(padding, height - padding);
+    ctx.lineTo(padding, padding);
+    ctx.strokeStyle = '#ddd';
+    ctx.stroke();
+    
+    // Draw data points and lines
+    const maxScore = Math.max(27, 21);
+    const xStep = (width - 2 * padding) / Math.max(1, chartData.labels.length - 1);
+    
+    // Draw PHQ-9 data
+    if (chartData.phq9.length > 0) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#e74c3c';
+        ctx.fillStyle = '#e74c3c';
+        chartData.phq9.forEach((point, index) => {
+            const x = padding + index * xStep;
+            const y = height - padding - (point.y / maxScore) * (height - 2 * padding);
+            if (index === 0) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+            // Draw point
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, 2 * Math.PI);
+            ctx.fill();
+        });
+        ctx.stroke();
+    }
+    
+    // Draw GAD-7 data
+    if (chartData.gad7.length > 0) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#3498db';
+        ctx.fillStyle = '#3498db';
+        chartData.gad7.forEach((point, index) => {
+            const x = padding + index * xStep;
+            const y = height - padding - (point.y / maxScore) * (height - 2 * padding);
+            if (index === 0) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+            // Draw point
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, 2 * Math.PI);
+            ctx.fill();
+        });
+        ctx.stroke();
+    }
+}
+
+drawChart();
+</script>
+{% endif %}
+{% endblock %}

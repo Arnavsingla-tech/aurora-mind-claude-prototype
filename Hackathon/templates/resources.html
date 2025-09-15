@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+
+{% block title %}Resource Hub - College Mental Health Support{% endblock %}
+
+{% block content %}
+<div class="resources-container">
+    <div class="resources-header">
+        <h1>Mental Health Resource Hub</h1>
+        <p>Curated resources to support your mental health journey. All content is evidence-based and specifically chosen for college students.</p>
+        
+        <!-- Category Filter -->
+        <div class="filter-section">
+            <h3>Filter by Category:</h3>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All Resources</button>
+                <button class="filter-btn" data-filter="anxiety">Anxiety</button>
+                <button class="filter-btn" data-filter="stress">Stress</button>
+                <button class="filter-btn" data-filter="mindfulness">Mindfulness</button>
+                <button class="filter-btn" data-filter="sleep">Sleep</button>
+                <button class="filter-btn" data-filter="depression">Depression</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Videos Section -->
+    <section class="resource-section">
+        <h2>📺 Educational Videos</h2>
+        <div class="resources-grid">
+            {% for video in resources.videos %}
+            <div class="resource-card video-card" data-category="{{ video.category }}">
+                <div class="video-container">
+                    <iframe src="{{ video.url }}" 
+                            frameborder="0" 
+                            allowfullscreen
+                            loading="lazy"
+                            title="{{ video.title }}">
+                    </iframe>
+                </div>
+                <div class="resource-content">
+                    <h3>{{ video.title }}</h3>
+                    <div class="resource-meta">
+                        <span class="category-tag">{{ video.category.title() }}</span>
+                        <span class="language-tag">{{ video.language.title() }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <!-- Additional video placeholders -->
+            <div class="resource-card video-card" data-category="depression">
+                <div class="video-container">
+                    <iframe src="https://www.youtube.com/embed/2X4qySqfshQ" 
+                            frameborder="0" 
+                            allowfullscreen
+                            loading="lazy"
+                            title="Understanding Depression">
+                    </iframe>
+                </div>
+                <div class="resource-content">
+                    <h3>Understanding Depression in College</h3>
+                    <div class="resource-meta">
+                        <span class="category-tag">Depression</span>
+                        <span class="language-tag">English</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="resource-card video-card" data-category="stress">
+                <div class="video-container">
+                    <iframe src="https://www.youtube.com/embed/92i5m3tV5XY" 
+                            frameborder="0" 
+                            allowfullscreen
+                            loading="lazy"
+                            title="Stress Management">
+                    </iframe>
+                </div>
+                <div class="resource-content">
+                    <h3>Effective Stress Management Techniques</h3>
+                    <div class="resource-meta">
+                        <span class="category-tag">Stress</span>
+                        <span class="language-tag">English</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Articles Section -->
+    <section class="resource-section">
+        <h2>📄 Articles & Guides</h2>
+        <div class="resources-grid">
+            {% for article in resources.articles %}
+            <div class="resource-card article-card" data-category="{{ article.category }}">
+                <div class="article-icon">📖</div>
+                <div class="resource-content">
+                    <h3>{{ article.title }}</h3>
+                    <p>{{ article.content[:150] }}...</p>
+                    <div class="resource-meta">
+                        <span class="category-tag">{{ article.category.title() }}</span>
+                        <span class="language-tag">{{ article.language.title() }}</span>
+                    </div>
+                    <button class="btn btn-sm btn-outline expand-article">Read More</button>
+                    <div class="full-content" style="display: none;">
+                        <p>{{ article.content }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <!-- Additional articles -->
+            <div class="resource-card article-card" data-category="anxiety">
+                <div class="article-icon">📖</div>
+                <div class="resource-content">
+                    <h3>Managing Test Anxiety</h3>
+                    <p>Test anxiety is common among college students and can significantly impact academic performance. Learn evidence-based strategies to manage anxiety before and during exams...</p>
+                    <div class="resource-meta">
+                        <span class="category-tag">Anxiety</span>
+                        <span class="language-tag">English</span>
+                    </div>
+                    <button class="btn btn-sm btn-outline expand-article">Read More</button>
+                    <div class="full-content" style="display: none;">
+                        <p>Test anxiety is a specific type of performance anxiety that can interfere with your ability to demonstrate your knowledge. Here are proven strategies to help manage test anxiety:</p>
+                        <ul>
+                            <li><strong>Preparation strategies:</strong> Create a study schedule, use active learning techniques, and practice with sample tests</li>
+                            <li><strong>Physical techniques:</strong> Deep breathing exercises, progressive muscle relaxation, and adequate sleep</li>
+                            <li><strong>Cognitive strategies:</strong> Challenge negative thoughts, use positive self-talk, and visualize success</li>
+                            <li><strong>During the test:</strong> Read instructions carefully, start with easier questions, and take breaks when allowed</li>
+                        </ul>
+                        <p>If test anxiety continues to significantly impact your performance, consider speaking with a counselor who can help you develop personalized coping strategies.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="resource-card article-card" data-category="mindfulness">
+                <div class="article-icon">📖</div>
+                <div class="resource-content">
+                    <h3>Mindfulness for Busy Students</h3>
+                    <p>Incorporating mindfulness into a busy college schedule doesn't require hours of meditation. Learn quick, effective mindfulness techniques you can use between classes...</p>
+                    <div class="resource-meta">
+                        <span class="category-tag">Mindfulness</span>
+                        <span class="language-tag">English</span>
+                    </div>
+                    <button class="btn btn-sm btn-outline expand-article">Read More</button>
+                    <div class="full-content" style="display: none;">
+                        <p>Mindfulness is the practice of being present and fully engaged in the current moment. For busy college students, here are practical ways to incorporate mindfulness:</p>
+                        <ul>
+                            <li><strong>Micro-meditations:</strong> 30-second breathing exercises between classes</li>
+                            <li><strong>Mindful walking:</strong> Pay attention to your steps while walking to class</li>
+                            <li><strong>Eating mindfully:</strong> Focus on taste, texture, and smell during meals</li>
+                            <li><strong>Study breaks:</strong> Take 2-minute mindfulness breaks during study sessions</li>
+                            <li><strong>Evening wind-down:</strong> 5-minute gratitude or breathing practice before bed</li>
+                        </ul>
+                        <p>Regular mindfulness practice can reduce stress, improve focus, and enhance overall well-being. Start small and be consistent.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="resource-card article-card" data-category="sleep">
+                <div class="article-icon">📖</div>
+                <div class="resource-content">
+                    <h3>Sleep Hygiene for College Students</h3>
+                    <p>Good sleep is crucial for mental health, academic performance, and overall well-being. Learn how to optimize your sleep despite a busy college schedule...</p>
+                    <div class="resource-meta">
+                        <span class="category-tag">Sleep</span>
+                        <span class="language-tag">English</span>
+                    </div>
+                    <button class="btn btn-sm btn-outline expand-article">Read More</button>
+                    <div class="full-content" style="display: none;">
+                        <p>Quality sleep is essential for mental health and academic success. Here's how to improve your sleep hygiene:</p>
+                        <ul>
+                            <li><strong>Consistent schedule:</strong> Go to bed and wake up at the same time daily</li>
+                            <li><strong>Sleep environment:</strong> Keep your room cool, dark, and quiet</li>
+                            <li><strong>Pre-sleep routine:</strong> Develop a relaxing 30-minute wind-down routine</li>
+                            <li><strong>Screen time:</strong> Avoid screens 1 hour before bedtime</li>
+                            <li><strong>Caffeine:</strong> No caffeine after 2 PM</li>
+                            <li><strong>Napping:</strong> Limit naps to 20-30 minutes before 3 PM</li>
+                        </ul>
+                        <p>If sleep problems persist despite good hygiene, consider speaking with a healthcare provider.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Audio Resources Section -->
+    <section class="resource-section">
+        <h2>🎧 Audio Resources</h2>
+        <div class="resources-grid">
+            {% for audio in resources.audio %}
+            <div class="resource-card audio-card" data-category="{{ audio.category }}">
+                <div class="audio-icon">🎵</div>
+                <div class="resource-content">
+                    <h3>{{ audio.title }}</h3>
+                    <p>{{ audio.description }}</p>
+                    <div class="resource-meta">
+                        <span class="category-tag">{{ audio.category.title() }}</span>
+                        <span class="language-tag">{{ audio.language.title() }}</span>
+                    </div>
+                    <button class="btn btn-sm btn-primary">Play Audio</button>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <!-- Additional audio resources -->
+            <div class="resource-card audio-card" data-category="stress">
+                <div class="audio-icon">🎵</div>
+                <div class="resource-content">
+                    <h3>Progressive Muscle Relaxation</h3>
+                    <p>15-minute guided progressive muscle relaxation to release physical tension and stress</p>
+                    <div class="resource-meta">
+                        <span class="category-tag">Stress</span>
+                        <span class="language-tag">English</span>
+                    </div>
+                    <button class="btn btn-sm btn-primary">Play Audio</button>
+                </div>
+            </div>
+            
+            <div class="resource-card audio-card" data-category="sleep">
+                <div class="audio-icon">🎵</div>
+                <div class="resource-content">
+                    <h3>Sleep Meditation</h3>
+                    <p>20-minute guided meditation designed to help you fall asleep peacefully</p>
+                    <div class="resource-meta">
+                        <span class="category-tag">Sleep</span>
+                        <span class="language-tag">English</span>
+                    </div>
+                    <button class="btn btn-sm btn-primary">Play Audio</button>
+                </div>
+            </div>
+            
+            <div class="resource-card audio-card" data-category="mindfulness">
+                <div class="audio-icon">🎵</div>
+                <div class="resource-content">
+                    <h3>Body Scan Meditation</h3>
+                    <p>10-minute body scan meditation to increase awareness and reduce stress</p>
+                    <div class="resource-meta">
+                        <span class="category-tag">Mindfulness</span>
+                        <span class="language-tag">English</span>
+                    </div>
+                    <button class="btn btn-sm btn-primary">Play Audio</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Tools Section -->
+    <section class="resource-section">
+        <h2>🛠️ Quick Mental Health Tools</h2>
+        <div class="tools-grid">
+            <div class="tool-card" data-category="anxiety">
+                <div class="tool-icon">💨</div>
+                <h3>4-7-8 Breathing</h3>
+                <p>Quick breathing technique for anxiety relief</p>
+                <button class="btn btn-primary tool-btn" onclick="startBreathing()">Start Exercise</button>
+            </div>
+            
+            <div class="tool-card" data-category="stress">
+                <div class="tool-icon">📝</div>
+                <h3>Gratitude Journal</h3>
+                <p>Daily practice to improve mood and perspective</p>
+                <button class="btn btn-primary tool-btn" onclick="openGratitude()">Write Entry</button>
+            </div>
+            
+            <div class="tool-card" data-category="mindfulness">
+                <div class="tool-icon">🧘</div>
+                <h3>5-Minute Mindfulness</h3>
+                <p>Quick mindfulness exercise for busy schedules</p>
+                <button class="btn btn-primary tool-btn" onclick="startMindfulness()">Begin Practice</button>
+            </div>
+            
+            <div class="tool-card" data-category="anxiety">
+                <div class="tool-icon">🔍</div>
+                <h3>Thought Checker</h3>
+                <p>Challenge negative thought patterns</p>
+                <button class="btn btn-primary tool-btn" onclick="openThoughtChecker()">Check Thoughts</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Emergency Resources -->
+    <section class="emergency-section">
+        <h2>🚨 Crisis Resources</h2>
+        <div class="emergency-grid">
+            <div class="emergency-card">
+                <h3>Suicide & Crisis Lifeline</h3>
+                <p class="emergency-number">988</p>
+                <p>24/7 free and confidential support for people in distress</p>
+                <a href="tel:988" class="btn btn-emergency">Call Now</a>
+            </div>
+            
+            <div class="emergency-card">
+                <h3>Crisis Text Line</h3>
+                <p class="emergency-number">Text HOME to 741741</p>
+                <p>24/7 crisis support via text messaging</p>
+                <a href="sms:741741?body=HOME" class="btn btn-emergency">Text Now</a>
+            </div>
+            
+            <div class="emergency-card">
+                <h3>Campus Resources</h3>
+                <p>Counseling Center: (555) 123-4567</p>
+                <p>Campus Security: (555) 123-4568</p>
+                <a href="{{ url_for('booking') }}" class="btn btn-primary">Book Counselor</a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Breathing Exercise Modal -->
+<div id="breathingModal" class="modal">
+    <div class="modal-content breathing-modal">
+        <div class="modal-header">
+            <h2>4-7-8 Breathing Exercise</h2>
+            <span class="close" onclick="closeBreathing()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div class="breathing-circle" id="breathingCircle">
+                <div class="breathing-text" id="breathingText">Click Start</div>
+            </div>
+            <div class="breathing-controls">
+                <button id="startBreathingBtn" class="btn btn-primary" onclick="toggleBreathing()">Start</button>
+                <div class="breathing-counter">Round: <span id="breathingRound">0</span>/4</div>
+            </div>
+            <div class="breathing-instructions">
+                <p><strong>Instructions:</strong></p>
+                <ol>
+                    <li>Inhale through your nose for 4 counts</li>
+                    <li>Hold your breath for 7 counts</li>
+                    <li>Exhale through your mouth for 8 counts</li>
+                    <li>Repeat 4 times</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gratitude Modal -->
+<div id="gratitudeModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Gratitude Journal</h2>
+            <span class="close" onclick="closeGratitude()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p>Write down three things you're grateful for today:</p>
+            <div class="gratitude-form">
+                <textarea placeholder="1. I'm grateful for..." rows="2"></textarea>
+                <textarea placeholder="2. I'm grateful for..." rows="2"></textarea>
+                <textarea placeholder="3. I'm grateful for..." rows="2"></textarea>
+                <button class="btn btn-primary">Save Entry</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/resources.js') }}"></script>
+{% endblock %}

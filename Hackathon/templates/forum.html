@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Peer Support Forum - College Mental Health Support{% endblock %}
+
+{% block content %}
+<div class="forum-container">
+    <div class="forum-header">
+        <h1>Peer Support Forum</h1>
+        <p>Connect with fellow students in a safe, anonymous, and moderated environment. Share experiences, offer support, and find community.</p>
+        
+        <!-- Search and Create Post -->
+        <div class="forum-actions">
+            <div class="search-section">
+                <form method="GET" action="{{ url_for('forum') }}" class="search-form">
+                    <div class="search-input-group">
+                        <input type="text" 
+                               name="search" 
+                               placeholder="Search posts..." 
+                               value="{{ search if search else '' }}"
+                               class="search-input">
+                        <button type="submit" class="search-btn">🔍</button>
+                    </div>
+                    {% if search %}
+                        <a href="{{ url_for('forum') }}" class="clear-search">Clear Search</a>
+                    {% endif %}
+                </form>
+            </div>
+            
+            <button class="btn btn-primary" onclick="showCreatePost()">Create New Post</button>
+        </div>
+    </div>
+
+    <!-- Forum Guidelines -->
+    <div class="forum-guidelines">
+        <h3>📋 Community Guidelines</h3>
+        <div class="guidelines-content">
+            <ul>
+                <li><strong>Be respectful:</strong> Treat all members with kindness and empathy</li>
+                <li><strong>Stay anonymous:</strong> Don't share personal identifying information</li>
+                <li><strong>Support don't diagnose:</strong> Offer support but avoid giving medical advice</li>
+                <li><strong>Crisis support:</strong> If someone expresses self-harm thoughts, encourage professional help</li>
+                <li><strong>Report concerns:</strong> Contact moderators if you see inappropriate content</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Create Post Form (Initially Hidden) -->
+    <div id="createPostForm" class="create-post-section" style="display: none;">
+        <h3>Share Your Thoughts</h3>
+        <form method="POST" action="{{ url_for('create_post') }}" class="post-form">
+            <div class="form-group">
+                <textarea name="content" 
+                          placeholder="Share what's on your mind... Remember, this is a supportive space where everyone's experience matters."
+                          rows="6" 
+                          maxlength="2000"
+                          required></textarea>
+                <div class="char-counter">
+                    <span id="postCharCount">0</span>/2000
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Share Post</button>
+                <button type="button" class="btn btn-secondary" onclick="hideCreatePost()">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Posts List -->
+    <div class="posts-section">
+        {% if search %}
+            <div class="search-results-header">
+                <h3>Search Results for "{{ search }}"</h3>
+                <p>{{ posts|length }} post{{ 's' if posts|length != 1 else '' }} found</p>
+            </div>
+        {% endif %}
+
+        {% if posts %}
+            <div class="posts-list">
+                {% for post in posts %}
+                    <div class="post-card">
+                        <div class="post-content">
+                            <p>{{ post.content }}</p>
+                        </div>
+                        <div class="post-footer">
+                            <div class="post-meta">
+                                <span class="post-time">{{ post.timestamp.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                                <span class="reply-count">💬 {{ post.reply_count }} {{ 'reply' if post.reply_count == 1 else 'replies' }}</span>
+                            </div>
+                            <div class="post-actions">
+                                <a href="{{ url_for('forum_post', post_id=post.id) }}" class="btn btn-sm btn-outline">
+                                    View & Reply
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if total_pages > 1 %}
+                <div class="pagination">
+                    {% if current_page > 1 %}
+                        <a href="{{ url_for('forum', page=current_page-1, search=search) }}" class="pagination-btn">← Previous</a>
+                    {% endif %}
+                    
+                    <span class="pagination-info">
+                        Page {{ current_page }} of {{ total_pages }}
+                    </span>
+                    
+                    {% if current_page < total_pages %}
+                        <a href="{{ url_for('forum', page=current_page+1, search=search) }}" class="pagination-btn">Next →</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+        {% else %}
+            <div class="no-posts">
+                <div class="no-posts-icon">💬</div>
+                {% if search %}
+                    <h3>No posts found</h3>
+                    <p>No posts match your search for "{{ search }}". Try different keywords or browse all posts.</p>
+                    <a href="{{ url_for('forum') }}" class="btn btn-outline">View All Posts</a>
+                {% else %}
+                    <h3>No posts yet</h3>
+                    <p>Be the first to start a conversation in our community. Share what's on your mind or ask for support.</p>
+                    <button class="btn btn-primary" onclick="showCreatePost()">Create First Post</button>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Support Resources Sidebar -->
+    <div class="support-resources">
+        <h3>🤝 Need More Support?</h3>
+        <div class="resource-links">
+            <a href="{{ url_for('chatbot') }}" class="resource-link">
+                <div class="resource-icon">💬</div>
+                <div class="resource-text">
+                    <strong>Chat Support</strong>
+                    <span>24/7 anonymous support</span>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('booking') }}" class="resource-link">
+                <div class="resource-icon">👨‍⚕️</div>
+                <div class="resource-text">
+                    <strong>Professional Help</strong>
+                    <span>Book counselor appointment</span>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('assessment') }}" class="resource-link">
+                <div class="resource-icon">📋</div>
+                <div class="resource-text">
+                    <strong>Self-Assessment</strong>
+                    <span>Check your mental health</span>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('resources') }}" class="resource-link">
+                <div class="resource-icon">📚</div>
+                <div class="resource-text">
+                    <strong>Resources</strong>
+                    <span>Videos, articles & tools</span>
+                </div>
+            </a>
+        </div>
+        
+        <div class="crisis-resources">
+            <h4>🚨 Crisis Resources</h4>
+            <p>If you or someone else is in crisis:</p>
+            <div class="crisis-links">
+                <a href="tel:988" class="crisis-link">Crisis Line: 988</a>
+                <a href="sms:741741?body=HOME" class="crisis-link">Text: HOME to 741741</a>
+                <a href="tel:911" class="crisis-link">Emergency: 911</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Show/hide create post form
+function showCreatePost() {
+    document.getElementById('createPostForm').style.display = 'block';
+    document.querySelector('#createPostForm textarea').focus();
+}
+
+function hideCreatePost() {
+    document.getElementById('createPostForm').style.display = 'none';
+    document.querySelector('#createPostForm textarea').value = '';
+    updateCharCount();
+}
+
+// Character counter for post creation
+const textarea = document.querySelector('#createPostForm textarea');
+const charCount = document.getElementById('postCharCount');
+
+function updateCharCount() {
+    const count = textarea ? textarea.value.length : 0;
+    if (charCount) {
+        charCount.textContent = count;
+        charCount.parentElement.className = count > 1800 ? 'char-counter warning' : 'char-counter';
+    }
+}
+
+if (textarea) {
+    textarea.addEventListener('input', updateCharCount);
+}
+
+// Auto-resize textarea
+function autoResize(textarea) {
+    textarea.style.height = 'auto';
+    textarea.style.height = textarea.scrollHeight + 'px';
+}
+
+if (textarea) {
+    textarea.addEventListener('input', function() {
+        autoResize(this);
+        updateCharCount();
+    });
+}
+</script>
+{% endblock %}

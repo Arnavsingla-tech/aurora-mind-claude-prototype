@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Forum Post - College Mental Health Support{% endblock %}
+
+{% block content %}
+<div class="forum-post-container">
+    <!-- Navigation -->
+    <div class="post-navigation">
+        <a href="{{ url_for('forum') }}" class="btn btn-outline">← Back to Forum</a>
+    </div>
+
+    <!-- Main Post -->
+    <div class="main-post">
+        <div class="post-header">
+            <h1>Community Discussion</h1>
+            <div class="post-meta">
+                <span class="post-time">Posted on {{ post.timestamp.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                <span class="reply-count">{{ replies|length }} {{ 'reply' if replies|length == 1 else 'replies' }}</span>
+            </div>
+        </div>
+        
+        <div class="post-content">
+            <p>{{ post.content }}</p>
+        </div>
+    </div>
+
+    <!-- Reply Form -->
+    <div class="reply-form-section">
+        <h3>Share Your Response</h3>
+        <form method="POST" action="{{ url_for('create_post') }}" class="reply-form">
+            <input type="hidden" name="parent_id" value="{{ post.id }}">
+            <div class="form-group">
+                <textarea name="content" 
+                          placeholder="Share your thoughts, offer support, or ask questions. Remember to be respectful and supportive."
+                          rows="4" 
+                          maxlength="1500"
+                          required
+                          id="replyTextarea"></textarea>
+                <div class="char-counter">
+                    <span id="replyCharCount">0</span>/1500
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Post Reply</button>
+                <button type="button" class="btn btn-secondary" onclick="clearReply()">Clear</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Replies Section -->
+    <div class="replies-section">
+        <h3>Community Responses ({{ replies|length }})</h3>
+        
+        {% if replies %}
+            <div class="replies-list">
+                {% for reply in replies %}
+                    <div class="reply-card">
+                        <div class="reply-content">
+                            <p>{{ reply.content }}</p>
+                        </div>
+                        <div class="reply-footer">
+                            <span class="reply-time">{{ reply.timestamp.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-replies">
+                <div class="no-replies-icon">💭</div>
+                <h4>No responses yet</h4>
+                <p>Be the first to offer support or share your thoughts on this post.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Support Resources -->
+    <div class="post-support-resources">
+        <h3>Need Additional Support?</h3>
+        <div class="support-grid">
+            <a href="{{ url_for('chatbot') }}" class="support-card">
+                <div class="support-icon">💬</div>
+                <div class="support-text">
+                    <strong>Chat Support</strong>
+                    <span>Anonymous 24/7 support</span>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('booking') }}" class="support-card">
+                <div class="support-icon">👨‍⚕️</div>
+                <div class="support-text">
+                    <strong>Professional Help</strong>
+                    <span>Book counselor session</span>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('resources') }}" class="support-card">
+                <div class="support-icon">📚</div>
+                <div class="support-text">
+                    <strong>Self-Help Resources</strong>
+                    <span>Articles, videos & tools</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Crisis Resources (if needed) -->
+    <div class="crisis-banner">
+        <h4>🚨 In Crisis?</h4>
+        <p>If you or someone you know is in immediate danger, please reach out:</p>
+        <div class="crisis-contacts">
+            <a href="tel:988" class="crisis-btn">Crisis Line: 988</a>
+            <a href="sms:741741?body=HOME" class="crisis-btn">Text: HOME to 741741</a>
+            <a href="tel:911" class="crisis-btn emergency">Emergency: 911</a>
+        </div>
+    </div>
+</div>
+
+<script>
+// Character counter for reply
+const replyTextarea = document.getElementById('replyTextarea');
+const replyCharCount = document.getElementById('replyCharCount');
+
+function updateReplyCharCount() {
+    const count = replyTextarea.value.length;
+    replyCharCount.textContent = count;
+    replyCharCount.parentElement.className = count > 1300 ? 'char-counter warning' : 'char-counter';
+}
+
+function clearReply() {
+    replyTextarea.value = '';
+    updateReplyCharCount();
+    replyTextarea.style.height = 'auto';
+}
+
+// Auto-resize textarea
+function autoResizeReply(textarea) {
+    textarea.style.height = 'auto';
+    textarea.style.height = textarea.scrollHeight + 'px';
+}
+
+replyTextarea.addEventListener('input', function() {
+    updateReplyCharCount();
+    autoResizeReply(this);
+});
+
+// Initial setup
+updateReplyCharCount();
+</script>
+{% endblock %}

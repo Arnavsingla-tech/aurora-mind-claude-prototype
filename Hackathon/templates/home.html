@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Home - College Mental Health Support{% endblock %}
+
+{% block content %}
+<div class="home-container">
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Your Mental Health Matters</h1>
+            <p>Anonymous, confidential support for college students. You're not alone in this journey.</p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('chatbot') }}" class="btn btn-primary">Start Chat Support</a>
+                <a href="{{ url_for('assessment') }}" class="btn btn-secondary">Take Assessment</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="features">
+        <div class="features-container">
+            <h2>How We Can Help</h2>
+            <div class="features-grid">
+                <!-- AI Chatbot -->
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3>AI Chat Support</h3>
+                    <p>24/7 anonymous chat support with crisis detection and immediate resources when needed.</p>
+                    <a href="{{ url_for('chatbot') }}" class="feature-link">Start Chatting</a>
+                </div>
+
+                <!-- Mental Health Assessments -->
+                <div class="feature-card">
+                    <div class="feature-icon">📋</div>
+                    <h3>Mental Health Assessment</h3>
+                    <p>Take standardized PHQ-9 and GAD-7 assessments to understand your mental health better.</p>
+                    <a href="{{ url_for('assessment') }}" class="feature-link">Take Assessment</a>
+                </div>
+
+                <!-- Resource Hub -->
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3>Resource Hub</h3>
+                    <p>Access videos, articles, and guided meditations curated for college students.</p>
+                    <a href="{{ url_for('resources') }}" class="feature-link">Browse Resources</a>
+                </div>
+
+                <!-- Counselor Booking -->
+                <div class="feature-card">
+                    <div class="feature-icon">👨‍⚕️</div>
+                    <h3>Book Counselor</h3>
+                    <p>Schedule anonymous appointments with qualified mental health professionals.</p>
+                    <a href="{{ url_for('booking') }}" class="feature-link">Book Appointment</a>
+                </div>
+
+                <!-- Peer Support -->
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <h3>Peer Support Forum</h3>
+                    <p>Connect with fellow students in a moderated, anonymous support community.</p>
+                    <a href="{{ url_for('forum') }}" class="feature-link">Join Forum</a>
+                </div>
+
+                <!-- Crisis Resources -->
+                <div class="feature-card">
+                    <div class="feature-icon">🚨</div>
+                    <h3>Crisis Resources</h3>
+                    <p>Immediate help available 24/7 for mental health emergencies and crisis situations.</p>
+                    <a href="#crisis-resources" class="feature-link">View Resources</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="stats-section">
+        <div class="stats-container">
+            <h2>You're Not Alone</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">60%</div>
+                    <div class="stat-label">of college students report overwhelming anxiety</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">40%</div>
+                    <div class="stat-label">experience depression symptoms</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">80%</div>
+                    <div class="stat-label">don't seek help due to stigma</div>
+                </div>
+            </div>
+            <p class="stats-note">Mental health challenges are common among students. Seeking support is a sign of strength, not weakness.</p>
+        </div>
+    </section>
+
+    <!-- Crisis Resources Section -->
+    <section id="crisis-resources" class="crisis-section">
+        <div class="crisis-container">
+            <h2>⚠️ Need Immediate Help?</h2>
+            <div class="crisis-grid">
+                <div class="crisis-item">
+                    <h3>Suicide & Crisis Lifeline</h3>
+                    <p class="crisis-number">988</p>
+                    <p>24/7 free and confidential support</p>
+                </div>
+                <div class="crisis-item">
+                    <h3>Crisis Text Line</h3>
+                    <p class="crisis-number">Text HOME to 741741</p>
+                    <p>24/7 crisis support via text</p>
+                </div>
+                <div class="crisis-item">
+                    <h3>Emergency Services</h3>
+                    <p class="crisis-number">911</p>
+                    <p>For immediate life-threatening emergencies</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

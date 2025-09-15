@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Results - College Mental Health Support{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <div class="results-header">
+        <h1>{{ assessment_type }} Assessment Results</h1>
+        <p>Your assessment has been completed. Below are your results and recommendations.</p>
+    </div>
+
+    <div class="results-card">
+        <div class="score-display">
+            <div class="score-circle">
+                <span class="score-number">{{ score }}</span>
+                <span class="score-label">out of {{ '27' if assessment_type == 'PHQ-9' else '21' }}</span>
+            </div>
+            <div class="severity-info">
+                <h2>{{ severity }}</h2>
+                <div class="severity-indicator severity-{{ severity.split()[0].lower() }}"></div>
+            </div>
+        </div>
+
+        <div class="results-interpretation">
+            {% if assessment_type == 'PHQ-9' %}
+                <h3>Understanding Your PHQ-9 Results</h3>
+                {% if score <= 4 %}
+                    <p>Your score suggests <strong>minimal depression symptoms</strong>. This is a positive result indicating that depression symptoms are not significantly impacting your daily life at this time.</p>
+                    <div class="recommendations">
+                        <h4>Recommendations:</h4>
+                        <ul>
+                            <li>Continue maintaining healthy lifestyle habits</li>
+                            <li>Stay connected with supportive friends and family</li>
+                            <li>Monitor your mental health regularly</li>
+                            <li>Consider stress management techniques</li>
+                        </ul>
+                    </div>
+                {% elif score <= 9 %}
+                    <p>Your score indicates <strong>mild depression symptoms</strong>. While these symptoms may not be severely impacting your life, they're worth addressing.</p>
+                    <div class="recommendations">
+                        <h4>Recommendations:</h4>
+                        <ul>
+                            <li>Consider speaking with a counselor or therapist</li>
+                            <li>Engage in regular physical activity</li>
+                            <li>Practice stress reduction techniques</li>
+                            <li>Maintain social connections</li>
+                            <li>Consider retaking this assessment in 2 weeks</li>
+                        </ul>
+                    </div>
+                {% elif score <= 14 %}
+                    <p>Your score suggests <strong>moderate depression symptoms</strong>. These symptoms are likely affecting your daily functioning and quality of life.</p>
+                    <div class="recommendations">
+                        <h4>Recommendations:</h4>
+                        <ul>
+                            <li><strong>Consider seeking professional help</strong> from a counselor or therapist</li>
+                            <li>Talk to your healthcare provider about treatment options</li>
+                            <li>Reach out to trusted friends, family, or campus resources</li>
+                            <li>Consider counseling services available on campus</li>
+                            <li>Monitor symptoms closely</li>
+                        </ul>
+                    </div>
+                {% elif score <= 19 %}
+                    <p>Your score indicates <strong>moderately severe depression symptoms</strong>. These symptoms are significantly impacting your daily life and well-being.</p>
+                    <div class="recommendations">
+                        <h4>Recommendations:</h4>
+                        <ul>
+                            <li><strong>Seek professional help promptly</strong> from a mental health professional</li>
+                            <li>Contact your campus counseling center</li>
+                            <li>Consider speaking with your healthcare provider</li>
+                            <li>Reach out to trusted support persons</li>
+                            <li>Avoid making major life decisions while experiencing these symptoms</li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <p>Your score suggests <strong>severe depression symptoms</strong>. These symptoms are severely impacting your daily functioning and require immediate attention.</p>
+                    <div class="recommendations urgent">
+                        <h4>Urgent Recommendations:</h4>
+                        <ul>
+                            <li><strong>Seek immediate professional help</strong></li>
+                            <li>Contact crisis support if you have thoughts of self-harm</li>
+                            <li>Reach out to campus emergency services</li>
+                            <li>Don't wait - get help today</li>
+                            <li>Have someone stay with you if you feel unsafe</li>
+                        </ul>
+                    </div>
+                {% endif %}
+            {% else %}
+                <h3>Understanding Your GAD-7 Results</h3>
+                {% if score <= 4 %}
+                    <p>Your score suggests <strong>minimal anxiety symptoms</strong>. This indicates that anxiety is not significantly interfering with your daily activities.</p>
+                    <div class="recommendations">
+                        <h4>Recommendations:</h4>
+                        <ul>
+                            <li>Continue current stress management strategies</li>
+                            <li>Maintain healthy lifestyle habits</li>
+                            <li>Practice relaxation techniques regularly</li>
+                            <li>Monitor your anxiety levels periodically</li>
+                        </ul>
+                    </div>
+                {% elif score <= 9 %}
+                    <p>Your score indicates <strong>mild anxiety symptoms</strong>. While manageable, these symptoms may benefit from attention and self-care strategies.</p>
+                    <div class="recommendations">
+                        <h4>Recommendations:</h4>
+                        <ul>
+                            <li>Practice deep breathing and relaxation techniques</li>
+                            <li>Consider mindfulness or meditation</li>
+                            <li>Maintain regular exercise routine</li>
+                            <li>Limit caffeine and alcohol</li>
+                            <li>Consider speaking with a counselor</li>
+                        </ul>
+                    </div>
+                {% elif score <= 14 %}
+                    <p>Your score suggests <strong>moderate anxiety symptoms</strong>. These symptoms are likely interfering with your daily activities and may benefit from professional support.</p>
+                    <div class="recommendations">
+                        <h4>Recommendations:</h4>
+                        <ul>
+                            <li><strong>Consider seeking professional help</strong> from a counselor</li>
+                            <li>Learn anxiety management techniques</li>
+                            <li>Practice stress reduction strategies</li>
+                            <li>Consider campus counseling services</li>
+                            <li>Monitor symptoms and seek help if they worsen</li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <p>Your score indicates <strong>severe anxiety symptoms</strong>. These symptoms are significantly impacting your life and require professional attention.</p>
+                    <div class="recommendations urgent">
+                        <h4>Urgent Recommendations:</h4>
+                        <ul>
+                            <li><strong>Seek professional help promptly</strong></li>
+                            <li>Contact your campus counseling center</li>
+                            <li>Consider speaking with your healthcare provider</li>
+                            <li>Learn immediate anxiety management techniques</li>
+                            <li>Avoid situations that trigger severe anxiety until you get help</li>
+                        </ul>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="next-steps">
+        <h3>Next Steps</h3>
+        <div class="action-buttons">
+            <a href="{{ url_for('booking') }}" class="btn btn-primary">Book Counselor Appointment</a>
+            <a href="{{ url_for('resources') }}" class="btn btn-secondary">Browse Resources</a>
+            <a href="{{ url_for('chatbot') }}" class="btn btn-secondary">Talk to Support Chat</a>
+        </div>
+        
+        <div class="track-progress">
+            <h4>Track Your Progress</h4>
+            <p>Regular assessment can help monitor changes in your mental health over time.</p>
+            <a href="{{ url_for('past_assessments') }}" class="btn btn-outline">View Past Results</a>
+        </div>
+    </div>
+
+    {% if score >= 15 or (assessment_type == 'PHQ-9' and score >= 10) %}
+    <div class="crisis-resources">
+        <h3>🚨 Crisis Resources</h3>
+        <p>If you're having thoughts of self-harm or suicide, please reach out immediately:</p>
+        <div class="crisis-contacts">
+            <div class="crisis-contact">
+                <strong>Crisis Line:</strong> <a href="tel:988">988</a>
+            </div>
+            <div class="crisis-contact">
+                <strong>Crisis Text:</strong> <a href="sms:741741?body=HOME">Text HOME to 741741</a>
+            </div>
+            <div class="crisis-contact">
+                <strong>Emergency:</strong> <a href="tel:911">911</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="disclaimer">
+        <h4>Important Disclaimer</h4>
+        <p>This assessment is a screening tool and not a diagnostic instrument. Only a qualified mental health professional can provide a clinical diagnosis. If you're concerned about your mental health, please seek professional guidance.</p>
+    </div>
+</div>
+{% endblock %}
